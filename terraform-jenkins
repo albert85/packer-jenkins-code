@@ -1,0 +1,39 @@
+pipeline {
+    agent any
+    environment{
+        AWS_SECRET_ACCESS_KEY=credentials('aws-secret-key')
+        AWS_ACCESS_KEY_ID=credentials('aws-access-key')
+        AWS_DEFAULT_REGION='eu-north-1'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                url: 'https://github.com/albert85/class2025iac.git'
+                sh 'ls -ltra'
+            }
+        }
+        stage('Terraform Init'){
+            steps {
+                dir('terraform'){
+                    sh 'terraform init'
+                }
+            }
+        }
+        stage('Terraform plan'){
+            steps {
+                dir('terraform'){
+                    sh 'terraform plan '
+                }
+            }
+        }
+        stage('Terraform apply'){
+            steps {
+                dir('terraform'){
+                    sh 'terraform apply -auto-approve'
+                }
+            }
+        }
+    }
+}
